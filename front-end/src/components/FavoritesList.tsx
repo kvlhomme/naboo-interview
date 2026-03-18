@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ActionIcon } from "@mantine/core";
+import { ActionIcon, Paper, Stack } from "@mantine/core";
 import { IconGripVertical, IconStarFilled } from "@tabler/icons-react";
 import { ActivityListItem } from "./ActivityListItem";
 
@@ -35,8 +35,11 @@ function SortableItem({ activity, onRemove }: SortableItemProps) {
   };
 
   return (
-    <div
+    <Paper
       ref={setNodeRef}
+      withBorder
+      radius="md"
+      p="xs"
       style={{ ...style, display: "flex", alignItems: "center", gap: 8 }}
       {...attributes}
       data-testid={`favorite-item-${activity.id}`}
@@ -44,7 +47,7 @@ function SortableItem({ activity, onRemove }: SortableItemProps) {
       <ActionIcon
         {...listeners}
         variant="subtle"
-        color="gray"
+        color="dimmed"
         sx={{ cursor: "grab", flexShrink: 0 }}
         data-testid={`drag-handle-${activity.id}`}
       >
@@ -64,7 +67,7 @@ function SortableItem({ activity, onRemove }: SortableItemProps) {
       >
         <IconStarFilled size={18} />
       </ActionIcon>
-    </div>
+    </Paper>
   );
 }
 
@@ -105,13 +108,15 @@ export function FavoritesList({
         items={activities.map((a) => a.id)}
         strategy={verticalListSortingStrategy}
       >
-        {activities.map((activity) => (
-          <SortableItem
-            key={activity.id}
-            activity={activity}
-            onRemove={onRemove}
-          />
-        ))}
+        <Stack>
+          {activities.map((activity) => (
+            <SortableItem
+              key={activity.id}
+              activity={activity}
+              onRemove={onRemove}
+            />
+          ))}
+        </Stack>
       </SortableContext>
     </DndContext>
   );
