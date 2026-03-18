@@ -29,6 +29,8 @@ type Mutation {
   login(signInInput: SignInInput!): SignInDto!
   logout: Boolean!
   register(signUpInput: SignUpInput!): User!
+  reorderFavorites(activityIds: [String!]!): [Activity!]!
+  toggleFavorite(activityId: ID!): [Activity!]!
 }
 
 type Query {
@@ -37,6 +39,7 @@ type Query {
   getActivitiesByUser: [Activity!]!
   getActivity(id: String!): Activity!
   getCities: [String!]!
+  getFavorites: [Activity!]!
   getLatestActivities: [Activity!]!
   getMe: User!
 }
