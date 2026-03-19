@@ -4,6 +4,7 @@ import {
   GetActivityQuery,
   GetActivityQueryVariables,
 } from "@/graphql/generated/types";
+import { useAuth, useDebugMode } from "@/hooks";
 import GetActivity from "@/graphql/queries/activity/getActivity";
 import { Badge, Flex, Grid, Group, Image, Text } from "@mantine/core";
 import { GetServerSideProps } from "next";
@@ -31,6 +32,9 @@ export const getServerSideProps: GetServerSideProps<
 
 export default function ActivityDetails({ activity }: ActivityDetailsProps) {
   const router = useRouter();
+  const { isDebugMode } = useDebugMode();
+  const { user } = useAuth();
+  const showDate = isDebugMode && user?.role === "admin";
 
   return (
     <>
@@ -57,6 +61,11 @@ export default function ActivityDetails({ activity }: ActivityDetailsProps) {
               <Badge color="yellow" variant="light">
                 {`${activity.price}€/j`}
               </Badge>
+              {showDate && activity.createdAt && (
+                <Badge color="orange" variant="outline">
+                  {new Date(activity.createdAt).toLocaleDateString("fr-FR")}
+                </Badge>
+              )}
             </Group>
             <Text size="sm">{activity.description}</Text>
             <Text size="sm" color="dimmed">

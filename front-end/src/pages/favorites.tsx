@@ -12,12 +12,14 @@ import {
   ToggleFavoriteMutationVariables,
 } from "@/graphql/generated/types";
 import { withAuth } from "@/hocs";
+import { useSnackbar } from "@/hooks";
 import { useMutation, useQuery } from "@apollo/client";
 import { Box, Loader, Text } from "@mantine/core";
 import Head from "next/head";
 import { useEffect, useState } from "react";
 
 const FavoritesPage = () => {
+  const snackbar = useSnackbar();
   const { data, loading } = useQuery<GetFavoritesQuery>(GetFavorites);
   const [reorderFavorites] = useMutation<
     ReorderFavoritesMutation,
@@ -37,25 +39,48 @@ const FavoritesPage = () => {
   }, [data]);
 
   const handleRemove = async (activityId: string) => {
+    const previousItems = items;
     const optimisticList = items.filter((a) => a.id !== activityId);
     setItems(optimisticList);
-    await toggleFavorite({
-      variables: { activityId },
-      optimisticResponse: { toggleFavorite: optimisticList },
-      update(cache, { data: mutationData }) {
-        cache.writeQuery({
-          query: GetFavorites,
-          data: { getFavorites: mutationData?.toggleFavorite ?? [] },
-        });
-      },
-    });
+    try {
+      await toggleFavorite({
+        variables: { activityId },
+        optimisticResponse: { toggleFavorite: optimisticList },
+        update(cache, { data: mutationData }) {
+          cache.writeQuery({
+            query: GetFavorites,
+            data: { getFavorites: mutationData?.toggleFavorite ?? [] },
+          });
+        },
+      });
+    } catch {
+      setItems(previousItems);
+      snackbar.error(
+        "Impossible de retirer ce favori. Veuillez réessayer plus tard.",
+      );
+    }
   };
 
   const handleReorder = async (newOrder: ActivityFragment[]) => {
+    const previousItems = items;
     setItems(newOrder);
-    await reorderFavorites({
-      variables: { activityIds: newOrder.map((a) => a.id) },
-    });
+    try {
+      await reorderFavorites({
+        variables: { activityIds: newOrder.map((a) => a.id) },
+        optimisticResponse: { reorderFavorites: newOrder },
+        update(cache, { data: mutationData }) {
+          cache.writeQuery({
+            query: GetFavorites,
+            data: { getFavorites: mutationData?.reorderFavorites ?? [] },
+          });
+        },
+      });
+    } catch {
+      setItems(previousItems);
+      snackbar.error(
+        "Impossible de réorganiser les favoris. Veuillez réessayer plus tard.",
+      );
+    }
   };
 
   return (

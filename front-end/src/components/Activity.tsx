@@ -1,4 +1,5 @@
 import { ActivityFragment } from "@/graphql/generated/types";
+import { useDebugMode } from "@/hooks";
 import { useGlobalStyles } from "@/utils";
 import { Badge, Button, Card, Grid, Group, Image, Text } from "@mantine/core";
 import Link from "next/link";
@@ -10,6 +11,7 @@ interface ActivityProps {
 
 export function Activity({ activity }: ActivityProps) {
   const { classes } = useGlobalStyles();
+  const { isDebugMode } = useDebugMode();
 
   return (
     <Grid.Col span={4}>
@@ -36,6 +38,11 @@ export function Activity({ activity }: ActivityProps) {
           <Badge color="yellow" variant="light">
             {`${activity.price}€/j`}
           </Badge>
+          {isDebugMode && activity.createdAt && (
+            <Badge color="orange" variant="outline">
+              {new Date(activity.createdAt).toLocaleDateString("fr-FR")}
+            </Badge>
+          )}
         </Group>
 
         <Text size="sm" color="dimmed" className={classes.ellipsis}>
