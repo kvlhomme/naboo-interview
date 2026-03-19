@@ -1,4 +1,5 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
+import { useAuth } from "@/hooks";
 
 interface DebugContextType {
   isDebugMode: boolean;
@@ -15,7 +16,14 @@ interface DebugProviderProps {
 }
 
 export const DebugProvider = ({ children }: DebugProviderProps) => {
+  const { user } = useAuth();
   const [isDebugMode, setIsDebugMode] = useState(false);
+
+  useEffect(() => {
+    if (user?.role !== "admin") {
+      setIsDebugMode(false);
+    }
+  }, [user]);
 
   const toggleDebugMode = () => setIsDebugMode((prev) => !prev);
 

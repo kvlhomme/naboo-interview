@@ -1,3 +1,4 @@
+import { graphqlClient } from "@/graphql/apollo";
 import {
   GetUserQuery,
   GetUserQueryVariables,
@@ -45,7 +46,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<GetUserQuery["getMe"] | null>(null);
   const router = useRouter();
 
-  const [getUser] = useLazyQuery<GetUserQuery, GetUserQueryVariables>(GetUser);
+  const [getUser] = useLazyQuery<GetUserQuery, GetUserQueryVariables>(GetUser, {
+    fetchPolicy: "network-only",
+  });
   const [signin] = useMutation<SigninMutation, SigninMutationVariables>(Signin);
   const [signup] = useMutation<SignupMutation, SignupMutationVariables>(Signup);
   const [logout] = useMutation<LogoutMutation, LogoutMutationVariables>(Logout);
@@ -94,6 +97,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setIsLoading(true);
       await logout();
       localStorage.removeItem("token");
+      await graphqlClient.clearStore();
       setUser(null);
       router.push("/");
     } catch (err) {
